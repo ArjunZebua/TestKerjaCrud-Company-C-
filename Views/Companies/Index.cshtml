@@ -1,0 +1,171 @@
+﻿@model IEnumerable<CompanyApp.Models.DTO.CompanyDto>
+
+@{
+    ViewData["Title"] = "Company Dashboard";
+}
+
+<div class="container-fluid">
+    <div class="page-header fade-in-up">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-4 text-white fw-bold mb-2">
+                    <i class="fas fa-building me-3"></i>Company Dashboard
+                </h1>
+                <p class="text-white-50 mb-0">Manage your companies efficiently with our modern dashboard</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <a asp-action="Create" class="btn btn-modern">
+                    <i class="fas fa-plus me-2"></i>Add New Company
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-container fade-in-up">
+        <div class="stat-card">
+            <div class="stat-number">@Model.Count()</div>
+            <div class="text-white-50">Total Companies</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">@Model.Count(c => c.IsActive)</div>
+            <div class="text-white-50">Active Companies</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">@Model.Count(c => !c.IsActive)</div>
+            <div class="text-white-50">Inactive Companies</div>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="glass-card alert alert-success border-0 bounce-in">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-check-circle fa-2x text-success me-3"></i>
+                        <div class="flex-grow-1">
+                            <h5 class="mb-1 text-success">Success!</h5>
+                            <p class="mb-0 text-success">@TempData["SuccessMessage"]</p>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (Model.Any())
+    {
+        <div class="company-grid">
+            @foreach (var company in Model)
+            {
+                <div class="company-card animated-card">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h4 class="fw-bold text-dark mb-0">@company.Name</h4>
+                        <span class="status-badge @(company.IsActive ? "bg-success" : "bg-secondary")">
+                            <i class="fas fa-circle me-1" style="font-size: 0.5rem;"></i>
+                            @(company.IsActive ? "Active" : "Inactive")
+                        </span>
+                    </div>
+
+                    <div class="company-info mb-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="icon-container bg-primary rounded-circle p-2 me-3">
+                                <i class="fas fa-envelope text-white"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted d-block">Email</small>
+                                <span class="text-dark">@company.Email</span>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(company.Phone))
+                        {
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="icon-container bg-success rounded-circle p-2 me-3">
+                                    <i class="fas fa-phone text-white"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted d-block">Phone</small>
+                                    <span class="text-dark">@company.Phone</span>
+                                </div>
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(company.Address))
+                        {
+                            <div class="d-flex align-items-start mb-3">
+                                <div class="icon-container bg-danger rounded-circle p-2 me-3 mt-1">
+                                    <i class="fas fa-map-marker-alt text-white"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted d-block">Address</small>
+                                    <span class="text-dark small">@company.Address</span>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="d-flex align-items-center">
+                            <div class="icon-container bg-warning rounded-circle p-2 me-3">
+                                <i class="fas fa-calendar-alt text-white"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted d-block">Established</small>
+                                <span class="text-dark">@company.EstablishedDate.ToString("MMM dd, yyyy")</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <a asp-action="Edit" asp-route-id="@company.Id" class="btn-action btn-edit">
+                            <i class="fas fa-edit me-1"></i>Edit
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@company.Id" class="btn-action btn-delete">
+                            <i class="fas fa-trash me-1"></i>Delete
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state fade-in-up">
+            <i class="fas fa-building"></i>
+            <h3 class="text-white mb-3">No Companies Yet</h3>
+            <p class="text-white-50 mb-4">Start building your company portfolio by adding your first company.</p>
+            <a asp-action="Create" class="btn btn-modern">
+                <i class="fas fa-plus me-2"></i>Create First Company
+            </a>
+        </div>
+    }
+</div>
+
+<a asp-action="Create" class="floating-btn">
+    <i class="fas fa-plus"></i>
+</a>
+
+<style>
+    .icon-container {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .ripple {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.6);
+        transform: scale(0);
+        animation: ripple-animation 0.6s linear;
+    }
+
+    @@keyframes ripple-animation {
+        to {
+            transform: scale(4);
+            opacity: 0;
+        }
+    }
+</style>

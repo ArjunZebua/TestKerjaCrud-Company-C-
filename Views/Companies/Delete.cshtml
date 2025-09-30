@@ -1,0 +1,62 @@
+﻿@model CompanyApp.Models.DTO.CompanyDto
+
+@{
+    ViewData["Title"] = "Delete Company";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card animate__animated animate__headShake">
+                <div class="card-header bg-danger text-white py-3">
+                    <h2 class="h4 mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Delete Company
+                    </h2>
+                </div>
+                <div class="card-body text-center">
+                    <div class="alert alert-warning border-warning">
+                        <i class="fas fa-exclamation-circle fa-2x mb-3 text-warning"></i>
+                        <h4 class="alert-heading">Warning!</h4>
+                        <p class="mb-0">Are you sure you want to delete this company? This action cannot be undone.</p>
+                    </div>
+
+                    <div class="company-details text-start mb-4 p-3 bg-light rounded">
+                        <h5 class="text-danger">@Model.Name</h5>
+                        <p class="mb-1"><strong>Email:</strong> @Model.Email</p>
+                        <p class="mb-1"><strong>Phone:</strong> @(Model.Phone ?? "N/A")</p>
+                        <p class="mb-0"><strong>Established:</strong> @Model.EstablishedDate.ToString("MMMM dd, yyyy")</p>
+                    </div>
+
+                    <form asp-action="Delete" id="deleteForm">
+                        <input type="hidden" asp-for="Id" />
+                        <div class="d-flex justify-content-center gap-3">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-danger" id="deleteBtn">
+                                <i class="fas fa-trash me-1"></i>Delete Company
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#deleteBtn').on('click', function (e) {
+                e.preventDefault();
+
+                $(this).html('<i class="fas fa-spinner fa-spin me-1"></i>Deleting...');
+                $(this).prop('disabled', true);
+
+                setTimeout(function () {
+                    $('#deleteForm').submit();
+                }, 1000);
+            });
+        });
+    </script>
+}
